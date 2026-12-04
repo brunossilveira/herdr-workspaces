@@ -49,16 +49,6 @@ In a layout of your own built on Herdr's `main`, point the Spaces and Agents blo
 
 and give `keys.json` the same keys in a section named after that layout, `layout:<name>`.
 
-### Herdr's older layouts
-
-For a layout with a spaces list of its own instead of the sidebar, link `mods/space-folders` and point its spaces block at it. It shows the same folders, without the agents under their space:
-
-```json
-{ "id": "spaces", "type": "block", "size": { "weight": 1 }, "min": 90, "content": { "mod": "space-folders" } }
-```
-
-Its keys are `space-folders.next` and `space-folders.prev`.
-
 ## How folders are kept
 
 Each machine's folders live in `~/.config/herdr-space-folders.json` in that machine's home: the folders in order (name, color, start folder, rules, folded) and which space went in which folder, by the id that machine knows the space by. A change shows at once and is written to the machine right away; changes from another screen come in within 15 seconds.
@@ -67,4 +57,4 @@ When each agent last changed what it was doing is kept in the mod's own storage,
 
 ## License
 
-MIT (`LICENSE`). The mods started as copies of the sidebar (`sheet-side`) and the spaces list (`spaces`) that ship with [Herdr](https://herdr.dev); that code keeps Herdr's Apache License 2.0 (`LICENSE-APACHE`).
+MIT (`LICENSE`). The mod started as a copy of the sidebar (`sheet-side`) that ships with [Herdr](https://herdr.dev); that code keeps Herdr's Apache License 2.0 (`LICENSE-APACHE`).
