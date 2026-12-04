@@ -38,14 +38,14 @@ Herdr's sidebar with folders: colored, foldable folders above the loose spaces, 
 - Choosing a start folder while the rules are empty (or the same as it) sets the rules to it too.
 - While a folder's name is still "New folder" (or empty, or the start folder's last part), it follows the start folder's last part, typed or chosen: `~/Projects/herdr/` names it `herdr`. Typing a name of its own stops that.
 - Every change is shown at once (shared `space-folders`, per machine, `""` for this computer) and written to `~/.config/herdr-space-folders.json` on that machine (`exec sh` with `on`, through a temp file). Every 15 seconds each connected machine's file is read again; a file whose `at` is newer than what's shown wins.
-- When each agent last changed state is kept in the Agents part's localStorage (`agents.changed`, address to state and time) and shared with the Spaces part (`sheet-folders.changed`), which greys a space where nothing changed for a day. Herdr's own times start again at every restart; this record doesn't. The first time, it takes the ages Herdr's own `sheet-side` kept.
+- When each agent last changed state is kept in the Agents part's localStorage (`agents.changed`, address to state and time) and shared with the Spaces part (`space-folders.changed`), which greys a space where nothing changed for a day. Herdr's own times start again at every restart; this record doesn't. The first time, it takes the ages Herdr's own `sheet-side` kept.
 
 ## Built from
 
-- **Mod** `mods/sheet-folders/`: `mod.clone` of Herdr's `sheet-side` (0.1.20), so its sidebar, menus, git, worktree, machine and drag-to-reorder code is Herdr's. Added: folders (`folders.js`, `folder-views.js`, `foldered` and `folderHead` in `spaces.js`), the menu (overlay props `folderMenu, machine`) and the edit dialog (overlay props `edit, machine, fresh`) as modes of the same mod, a space's agents (`agentTabs`, `tabRows`, `soloName`), quiet spaces (`STALE`, `asShown`), machine bands, and in `agents.js` the kept ages and `programTab`.
-- **Layout** `layouts/main-folders.json`: Herdr's `main` 0.1.20 with the `spaces` and `agents` blocks' mod set to `sheet-folders` (props `part`).
-- **Keys** `keys.json`: a `layout:main-folders` section binding Herdr's next/previous space keys to `sheet-folders.next` and `sheet-folders.prev`. Drawing the list fills the spaces' order (shown or folded away) as it goes; the mod's `nextCommand()` loop steps through it and runs `space.select {id}`.
-- **herdr**: `spaces`, `panes`, `agents`, `terminals`, `machines`, `run` (`space.new`, `space.move`, `space.select`, `tab.select`, `pane.focus`), `openOverlay`, `closeOverlay`, `props`, `shared` / `setShared` (`space-folders`, `space-folders.new`, `sheet-folders.changed`), `exec` (with `on`), `pickFolder`, `home`, `nextCommand`, `appHome`.
+- **Mod** `mods/space-folders/`: `mod.clone` of Herdr's `sheet-side` (0.1.20), so its sidebar, menus, git, worktree, machine and drag-to-reorder code is Herdr's. Added: folders (`folders.js`, `folder-views.js`, `foldered` and `folderHead` in `spaces.js`), the menu (overlay props `folderMenu, machine`) and the edit dialog (overlay props `edit, machine, fresh`) as modes of the same mod, a space's agents (`agentTabs`, `tabRows`, `soloName`), quiet spaces (`STALE`, `asShown`), machine bands, and in `agents.js` the kept ages and `programTab`.
+- **Layout** `layouts/main-folders.json`: Herdr's `main` 0.1.20 with the `spaces` and `agents` blocks' mod set to `space-folders` (props `part`).
+- **Keys** `keys.json`: a `layout:main-folders` section binding Herdr's next/previous space keys to `space-folders.next` and `space-folders.prev`. Drawing the list fills the spaces' order (shown or folded away) as it goes; the mod's `nextCommand()` loop steps through it and runs `space.select {id}`.
+- **herdr**: `spaces`, `panes`, `agents`, `terminals`, `machines`, `run` (`space.new`, `space.move`, `space.select`, `tab.select`, `pane.focus`), `openOverlay`, `closeOverlay`, `props`, `shared` / `setShared` (`space-folders`, `space-folders.new`, `space-folders.changed`), `exec` (with `on`), `pickFolder`, `home`, `nextCommand`, `appHome`.
 - **Icons**: Herdr's own, from `mods/workspace-chrome/` (folder, folder-plus, chevrons, plus, spinner), and `snowflake.svg` in the mod.
 
 ## Watch out
@@ -62,14 +62,14 @@ Herdr's sidebar with folders: colored, foldable folders above the loose spaces, 
 
 ## Done when
 
-- `herdr-app check ~/.config/herdr-app/mods/sheet-folders` passes.
+- `herdr-app check ~/.config/herdr-app/mods/space-folders` passes.
 - The folder-plus button opens Edit folder for a new folder, which is made only on Save; Cancel leaves nothing behind.
 - Dragging a space onto a folder files it; dragging it out puts it back; dragging a folder reorders the folders.
 - A folder with a start folder opens its new spaces there, in the folder.
 - Closing the space in front (`space.close`) shows the space above it in the list.
 - `herdr-app do space.new` while a space in a folder is in front puts the new space right under it, in that folder; the list's + puts it in none.
 - A rule such as `herdr-*` collects the spaces working in matching folders.
-- `herdr-app do sheet-folders.next` from the last space of a folder shows the first space of the next folder, and from the last space in the list the first one.
+- `herdr-app do space-folders.next` from the last space of a folder shows the first space of the next folder, and from the last space in the list the first one.
 - A space with one agent shows the agent's name and mark on its row; with two, both tabs show under it and fold with its chevron.
 - A space whose agents last changed more than a day ago is grey, with a snowflake for its idle agent, also after a restart of Herdr.
 - `~/.config/herdr-space-folders.json` changes with every edit, and another Herdr on the same machine shows the same folders.

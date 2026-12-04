@@ -20,7 +20,7 @@ export default class SheetSide extends View {
     if (this.part === "spaces") {
       this.spaces = new SpaceList(cx, persist);
       this.scroll = ScrollHandle.new();
-      // "sheet-folders.next" and ".prev" in keys.json: the next space down the list as it shows,
+      // "space-folders.next" and ".prev" in keys.json: the next space down the list as it shows,
       // where Herdr's own space.next goes by its own order, which folders don't change.
       if (persist) cx.spawn(async (cx) => {
         for (;;) {

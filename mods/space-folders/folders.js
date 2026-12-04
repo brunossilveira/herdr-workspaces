@@ -2,12 +2,11 @@
 // showing its spaces shows the same folders: { list: [{ id, name, color, path, match, folded }],
 // of: { spaceId: folderId }, at }, with space ids as that machine knows them. While this runs,
 // shared state holds them per machine ("" is this computer), so the sidebar, a folder's menu and
-// its edit dialog see a change at once. The file and the shared state keep the names of the
-// space-folders mod this grew out of, so folders made with it stay.
+// its edit dialog see a change at once.
 
 import { spaces, run, exec, shared, setShared, openOverlay } from "herdr";
 
-export const MOD = "sheet-folders";
+export const MOD = "space-folders";
 export const NEW_FOLDER = "New folder";
 export const URGENT = ["blocked", "done", "working"];
 const FILE = "~/.config/herdr-space-folders.json";

@@ -261,7 +261,7 @@
               },
               "min": 90,
               "content": {
-                "mod": "sheet-folders",
+                "mod": "space-folders",
                 "props": {
                   "part": "spaces"
                 }
@@ -275,7 +275,7 @@
               },
               "min": 90,
               "content": {
-                "mod": "sheet-folders",
+                "mod": "space-folders",
                 "props": {
                   "part": "agents"
                 }

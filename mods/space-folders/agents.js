@@ -91,7 +91,7 @@ const saveHelperChoices = choices => localStorage.setItem("helpers.folded", JSON
 // When each agent last changed state, shared with the spaces list (address -> ms), which greys a
 // space where nothing happened for a day. Herdr's own times start again when it restarts; this
 // record is kept in localStorage, so it doesn't.
-export const CHANGED = "sheet-folders.changed";
+export const CHANGED = "space-folders.changed";
 const share = (changed) => setShared(CHANGED, Object.fromEntries(Object.entries(changed).map(([k, v]) => [k, v.at])));
 
 export class AgentList {

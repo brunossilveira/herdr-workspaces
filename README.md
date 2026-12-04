@@ -27,7 +27,7 @@ Clone this repository and link the mod into Herdr's home:
 
 ```sh
 git clone https://github.com/jankeesvw/herdr-space-folders.git ~/Documents/github.com/jankeesvw/herdr-space-folders
-ln -s ~/Documents/github.com/jankeesvw/herdr-space-folders/mods/sheet-folders ~/.config/herdr-app/mods/sheet-folders
+ln -s ~/Documents/github.com/jankeesvw/herdr-space-folders/mods/space-folders ~/.config/herdr-app/mods/space-folders
 cp ~/Documents/github.com/jankeesvw/herdr-space-folders/layouts/main-folders.json ~/.config/herdr-app/layouts/
 herdr-app do layout.switch --name main-folders
 ```
@@ -43,8 +43,8 @@ Herdr doesn't notice changes inside a symlinked mod folder, so after a `git pull
 In a layout of your own built on Herdr's `main`, point the Spaces and Agents blocks of the sidebar at this mod:
 
 ```json
-{ "id": "spaces", "type": "block", "size": { "weight": 1 }, "min": 90, "content": { "mod": "sheet-folders", "props": { "part": "spaces" } } },
-{ "id": "agents", "type": "block", "size": { "weight": 1 }, "min": 90, "content": { "mod": "sheet-folders", "props": { "part": "agents" } } }
+{ "id": "spaces", "type": "block", "size": { "weight": 1 }, "min": 90, "content": { "mod": "space-folders", "props": { "part": "spaces" } } },
+{ "id": "agents", "type": "block", "size": { "weight": 1 }, "min": 90, "content": { "mod": "space-folders", "props": { "part": "agents" } } }
 ```
 
 and give `keys.json` the same keys in a section named after that layout, `layout:<name>`.
