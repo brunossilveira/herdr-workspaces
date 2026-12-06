@@ -2,7 +2,7 @@ import { div, image, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import * as fs from "fs/promises";
 import { agents, terminals, panes, focused, spaces, hc, run, shared, setShared, setAgentOrder, window, layoutOptions, appHome } from "herdr";
-import { ROW, MOD } from "./folders.js";
+import { ROW, MOD, FILLS } from "./folders.js";
 
 const rank = { blocked: 4, done: 3, working: 2, idle: 1 };
 const urgency = status => rank[status] ?? 0;
@@ -59,8 +59,12 @@ function age(ms) {
   return hours < 24 ? `${hours}h` : `${Math.floor(hours / 24)}d`;
 }
 
-function appIcon(program, size, t) {
+// An agent's program icon. In a colored folder (FILLS, from the spaces list) a one-color icon in
+// that color, so Claude's mark turns the folder's yellow.
+const folderTint = space => shared(FILLS)?.[space] ?? null;
+function appIcon(program, size, t, color = null) {
   if (!program?.icon) return null;
+  if (color && program.icon.endsWith(".svg")) return svg(program.icon).size(size).flex_none().text_color(color);
   return program.tint
     ? svg(program.icon).size(size).flex_none().text_color(t.foreground)
     : image(program.icon).size(size).flex_none();
@@ -236,7 +240,7 @@ export class AgentList {
     };
     const duration = age(now - this.changed[a.address].at);
     const machine = a.address.includes("/") ? a.address.split("/")[0] : null;
-    const pic = appIcon(a.program, 15, t);
+    const pic = appIcon(a.program, 15, t, folderTint(a.space));
     const full = byPriority || a.pinned;
     const title = full ? a.space_name || label : detail ?? (/^\d+$/.test(label) ? a.program?.name || label : label);
     const helperStatus = members.reduce((top, kid) => urgency(kid.status) > urgency(top) ? kid.status : top, null);
@@ -276,8 +280,8 @@ export class AgentList {
       .child(mark(t, a.status, byPriority && !a.pinned));
   }
 
-  subRow(t, parent, { terminal: k, status, lines }, shown, listed, byPriority) {
-    const pic = appIcon(k.program, 14, t);
+  subRow(t, parent, { terminal: k, status, lines }, shown, listed, byPriority, space) {
+    const pic = appIcon(k.program, 14, t, folderTint(space));
     return h_flex().id(`helper-${parent}-${k.address}`).h(ROW - 2).pl(28).pr(8).rounded(7).flex_none().items_center()
       .when(k.address === shown, el => el.bg(t.selected)).hover(s => s.bg(t.hover)).cursor_pointer()
       .on_click(() => run(listed.has(k.address) ? "pane.focus" : "terminal.peek", { terminal: k.address }))
@@ -336,7 +340,7 @@ export class AgentList {
     if (rail) return ordered.map(({ agent: a }, i) => h_flex().flex_none().justify_center().child(h_flex().id(`agent-${a.address}`).w(36).h(26).px(1).gap(3)
       .rounded(6).flex_none().items_center().when(a.focused, el => el.bg(t.selected)).hover(s => s.bg(t.hover))
       .tooltip(`${a.space_name} · ${a.tab_name}`).on_click(() => run("pane.focus", { pane: a.pane }))
-      .child(h_flex().flex_1().min_w(0).justify_end().child(appIcon(a.program, 15, t) ?? div().text_color(a.focused ? t.foreground : t.muted).child(String(i + 1))))
+      .child(h_flex().flex_1().min_w(0).justify_end().child(appIcon(a.program, 15, t, folderTint(a.space)) ?? div().text_color(a.focused ? t.foreground : t.muted).child(String(i + 1))))
       .child(mark(t, a.status, true))));
 
     const titles = labelsFor(ordered.map(({ agent }) => agent));
@@ -375,7 +379,7 @@ export class AgentList {
         // Until the person chooses, the layout's option decides; a helper that needs you always shows.
         const folded = (choices[a.address] ?? layoutOptions().helpers === "folded") && !forced;
         return [this.row(t, a, titles.get(a.address), kids, now, byPriority, folded, forced),
-          ...(folded ? [] : kids.map(k => this.subRow(t, a.address, k, shown, listed, byPriority)))];
+          ...(folded ? [] : kids.map(k => this.subRow(t, a.address, k, shown, listed, byPriority, a.space)))];
       }) : [])];
     });
   }

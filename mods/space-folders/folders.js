@@ -1,14 +1,18 @@
 // Folders for the spaces list. A machine's folders live in a file in its home, so every screen
-// showing its spaces shows the same folders: { list: [{ id, name, color, path, match, folded }],
+// showing its spaces shows the same folders: { list: [{ id, name, color, icon, path, match, folded }],
 // of: { spaceId: folderId }, at }, with space ids as that machine knows them. While this runs,
 // shared state holds them per machine ("" is this computer), so the sidebar, a folder's menu and
-// its edit dialog see a change at once.
+// its edit dialog see a change at once. A folder's color is its spaces' color too (see foldered in
+// spaces.js); its icon (icons.js) takes the place of the folder glyph.
 
 import { spaces, run, exec, shared, setShared, openOverlay } from "herdr";
 
 export const MOD = "space-folders";
 export const NEW_FOLDER = "New folder";
 export const URGENT = ["blocked", "done", "working"];
+// The color each space in a colored folder shows, by space id, as the spaces list draws it: the
+// agents list tints those spaces' agents with it.
+export const FILLS = "space-folders.fills";
 const FILE = "~/.config/herdr-space-folders.json";
 const key = (machine) => machine ?? "";
 const all = () => shared("space-folders") ?? {};

@@ -6,7 +6,8 @@ Folders for the sidebar of the [Herdr](https://herdr.dev) desktop app. Drag spac
 
 ![Space folders in the sidebar, with the agents of each space](preview.png)
 
-- **Folders in the sidebar.** A folder has a name and a color, and folds away. A folded folder still shows when an agent in it is done or needs you.
+- **Folders in the sidebar.** A folder has a name, a color and an icon, and folds away. A folded folder still shows when an agent in it is done or needs you.
+- **Icons and colors that carry.** A folder's icon can be a website's favicon (`wbso.ai`), an image URL or file, or an emoji. Its color is one of the six, or a hex color of its own (**From icon** takes the one most of its icon is). Every space in a colored folder takes that color, and so do the icons of their agents, under the space and in the Agents list: Claude's mark turns the folder's yellow. A grey folder leaves its spaces their own colors.
 - **Agents under their space.** A space with one agent shows that agent's name after its own, and its status at the end of the row: a ring while it works, a dot when it's done, a `!` when it needs you. A space with more agents lists them under its name, each with its own name and status, and a chevron folds them away. A tab named after its program (`claude`, as scripts often name it) counts as unnamed, so it shows what the agent is working on.
 - **Quiet spaces fall away.** A space where nothing happened for a day goes grey, and its idle agent shows a snowflake instead of a ring. The space you're in stands out a step lighter.
 - **Drag and drop.** Drop a space on a folder to file it, on a space to put it there and in that space's folder, or below the list to take it out. Drag folders to put them in order.
@@ -19,7 +20,9 @@ Folders for the sidebar of the [Herdr](https://herdr.dev) desktop app. Drag spac
 
 ![Editing a folder](edit.png)
 
-Right-click a folder to color it, open a new space in it, edit it or delete it. **Edit folder…** sets its name, the folder new spaces start in (**Choose…** opens the system's folder picker) and the rules it collects spaces with.
+Right-click a folder to color it, open a new space in it, edit it or delete it. **Edit folder…** sets its name, its icon, a color of its own, the folder new spaces start in (**Choose…** opens the system's folder picker) and the rules it collects spaces with.
+
+An image icon is fetched once with `curl` and kept in `~/.config/herdr-app/data/space-folders/icons/`. A favicon.ico (or any other image but an SVG or a PNG) is turned into a PNG by ImageMagick (`magick`), which also finds the color for **From icon**.
 
 ## Install
 
