@@ -13,6 +13,40 @@ export const URGENT = ["blocked", "done", "working"];
 // The color each space in a colored folder shows, by space id, as the spaces list draws it: the
 // agents list tints those spaces' agents with it.
 export const FILLS = "space-folders.fills";
+
+// The machine filter: only one machine's spaces and agents, with the machines under it (its VMs).
+// Shared FILTER is null (or absent) for every machine, "" for this computer, else a machine's
+// name. Shared HOSTS, kept by the spaces list from `hc machine ls`, gives each machine that runs
+// under another that one's name ("" for this computer).
+export const FILTER = "space-folders.filter";
+export const HOSTS = "space-folders.hosts";
+
+// The machine another runs under: the one its hop or jump host goes through
+// (`hc-mirror-machines hop framework …`, `ssh -J framework …`), or this computer ("") for a VM on
+// its libvirt network (192.168.122.x); undefined for a machine that stands on its own.
+export function hostOf(m) {
+  const t = m.target ?? "";
+  const via = / hop (\S+) /.exec(t) ?? /(?:\s-J\s*|ProxyJump=)(\S+)/.exec(t);
+  if (via) return via[1].replace(/^.*@/, "").replace(/:\d+$/, "");
+  return m.via && /@192\.168\.122\.\d+(\s|$)/.test(t) ? "" : undefined;
+}
+
+// The machine filtered to: undefined when the filter is off, null for this computer, else its name.
+export function filterMachine() {
+  const f = shared(FILTER);
+  return f === null || f === undefined ? undefined : f || null;
+}
+
+// Whether a machine (null: this computer) shows under the filter: the one chosen, and those under it.
+export function machineShown(name) {
+  const f = shared(FILTER);
+  if (f === null || f === undefined) return true;
+  const n = name ?? "";
+  return n === f || (shared(HOSTS) ?? {})[n] === f;
+}
+
+// An agent's machine is its address's prefix ("vm-x/t3"); a bare address is this computer's.
+export const agentShown = (a) => machineShown(a.address.includes("/") ? a.address.split("/")[0] : null);
 const FILE = "~/.config/herdr-space-folders.json";
 const key = (machine) => machine ?? "";
 const all = () => shared("space-folders") ?? {};
@@ -111,10 +145,11 @@ export function folderOf(s, { list, of }, ps) {
   return deepest(list, (f) => reach(f, placeOf(s, ps)));
 }
 
-// The folder on this computer that takes in another machine: the first whose rules match its name
-// ("vm-*") or the folder one of its spaces works in. Not the deepest: a machine's name is no path.
-export function machineFolder(m, rows, ps) {
-  return folders(null).list.find((f) => collects(f, m) || rows.some((r) => collects(f, placeOf(r.w, ps))))?.id ?? null;
+// The folder on this computer (or on host, the machine filtered to) that takes in another machine:
+// the first whose rules match its name ("vm-*") or the folder one of its spaces works in. Not the
+// deepest: a machine's name is no path.
+export function machineFolder(m, rows, ps, host = null) {
+  return folders(host).list.find((f) => collects(f, m) || rows.some((r) => collects(f, placeOf(r.w, ps))))?.id ?? null;
 }
 
 // A new folder is made only when its dialog is saved; cancelled, nothing's left.

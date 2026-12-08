@@ -6,7 +6,8 @@ import { SidebarMenu, formatShortcut, icon } from "./menus.js";
 import { SpaceList } from "./spaces.js";
 import { SIDEBAR, DEFAULT_SIDEBAR_WIDTH, expanded, findNode, sidebarMode, rememberWidth, toggleSidebar } from "./sidebar.js";
 import { FolderMenu, FolderEdit } from "./folder-views.js";
-import { folders, folderOf, newFolder, newSpaceIn } from "./folders.js";
+import { folders, folderOf, newFolder, newSpaceIn, agentShown, filterMachine } from "./folders.js";
+import { MachineFilter, cycleFilter, filterName, openMachineFilter } from "./machine-filter.js";
 
 export default class SheetSide extends View {
   init(_props, cx) {
@@ -14,6 +15,7 @@ export default class SheetSide extends View {
     // As an overlay of the list: a folder's menu, or the dialog editing one.
     if (options?.folderMenu) { this.menu = new FolderMenu(options, cx); return; }
     if (options?.edit) { this.menu = new FolderEdit(options, cx); return; }
+    if (options?.filterMenu) { this.menu = new MachineFilter(options, cx); return; }
     if (options?.menu) { this.menu = new SidebarMenu(options, cx); return; }
     this.part = options?.part ?? "spaces";
     const persist = !checking();
@@ -26,6 +28,7 @@ export default class SheetSide extends View {
         for (;;) {
           const c = String(await nextCommand()).split(".").pop();
           if (c === "next" || c === "prev") this.spaces.step(c === "next" ? 1 : -1);
+          else if (c === "machines") cycleFilter(this.spaces.machines.map(m => m.name));
           cx.notify();
         }
       });
@@ -67,10 +70,24 @@ export default class SheetSide extends View {
     return h_flex().size_full().pt(11).pl(10).pr(8).gap(3).items_center().child(this.search(t, mac, width)).child(toggle);
   }
 
+  // "Spaces", and with the machine filter on, which machine it shows.
+  spacesTitle(t) {
+    const shown = filterName();
+    return h_flex().gap(6).items_center().child("Spaces")
+      .when(Boolean(shown), el => el.child(div().min_w(0).max_w(130).truncate().text_color(t.accent).child(shown)));
+  }
+
+  // The machine filter's button: a server, in the accent color while it filters.
+  filterButton(t) {
+    const shown = filterName();
+    return this.button(t, "sheet-machine-filter", "server", shown ? `Showing ${shown}` : "Show one machine", openMachineFilter)
+      .when(Boolean(shown), el => el.text_color(t.accent));
+  }
+
   // "Agents 12": the window has no status row to count them. Grouped by space, no
   // "Needs you" group says how many need you, so the heading does.
   agentsTitle(t) {
-    const list = agents();
+    const list = agents().filter(agentShown);
     const needs = groupedBySpace() ? list.filter(a => a.status === "blocked").length : 0;
     return h_flex().gap(6).items_center().child("Agents")
       .when(list.length > 0, el => el.child(div().text_color(t.dim).opacity(0.8).child(String(list.length))))
@@ -141,11 +158,14 @@ export default class SheetSide extends View {
         if (e.pressed_button !== "left") this.cancelSpaceDrag(cx);
       })
       .when(searchRow, el => el.child(h_flex().flex_none().px(8).child(this.search(t, mac, width))))
-      .child(this.heading(t, narrow ? "" : "Spaces").mt(1).mx(narrow ? 0 : 8)
+      .child(this.heading(t, narrow ? "" : this.spacesTitle(t)).mt(1).mx(narrow ? 0 : 8)
         .when(narrow, el => el.justify_center().px(0))
         .child(h_flex().gap(2).items_center()
-          .when(!narrow, el => el.child(this.button(t, "sheet-new-folder", "folder-plus", "New folder", () => newFolder(null))))
-          .child(this.button(t, "sheet-new-space", "plus", "New space", () => newSpaceIn(undefined, null)))))
+          .when(!narrow, el => el.child(this.filterButton(t)))
+          // Filtered to a machine, a new folder and a new space go there: its header, with its own
+          // buttons, isn't shown.
+          .when(!narrow, el => el.child(this.button(t, "sheet-new-folder", "folder-plus", "New folder", () => newFolder(filterMachine() ?? null))))
+          .child(this.button(t, "sheet-new-space", "plus", "New space", () => newSpaceIn(filterMachine(), null)))))
       .child(v_flex().id("sheet-spaces").flex_1().min_h(0).px(narrow ? 0 : 8)
         .overflow_y_scrollbar().mode("hover").track_scroll(this.scroll)
         .on_size_change((_size, cx) => {

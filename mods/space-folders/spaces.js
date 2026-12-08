@@ -15,7 +15,7 @@ import { v_flex, h_flex } from "gpui-base";
 import { spaces, machines, panes, agents, run, openOverlay, exec, hc, shared, setShared, watchFolder, window, checking, layoutOptions } from "herdr";
 import { mark, programTab, CHANGED } from "./agents.js";
 import { folderIcon } from "./icons.js";
-import { ROW, MOD, URGENT, FILLS, folders, folderOf, machineFolder, indent, localId, newSpaceIn, newFolder, refreshFolders, saveFolders, reorderFolders, toggleFolder, dropSpace } from "./folders.js";
+import { ROW, MOD, URGENT, FILLS, FILTER, HOSTS, hostOf, machineShown, filterMachine, folders, folderOf, machineFolder, indent, localId, newSpaceIn, newFolder, refreshFolders, saveFolders, reorderFolders, toggleFolder, dropSpace } from "./folders.js";
 
 // Where a space is now: its first terminal's live folder, else where it was made.
 // `ps`: panes(), read once by the caller (each read copies every pane).
@@ -384,6 +384,9 @@ export class SpaceList {
         if (known) {
           this.machines = known;
           this.machinesLoaded = true;
+          // Which machine each one runs under, for the machine filter (and the agents list's).
+          const hosts = Object.fromEntries(known.map(m => [m.name, hostOf(m)]).filter(([, h]) => h !== undefined));
+          if (JSON.stringify(hosts) !== JSON.stringify(shared(HOSTS) ?? {})) setShared(HOSTS, hosts);
           // Another version may have re-paired the machine while this store was inactive.
           let repaired = false;
           for (const machine of known) {
@@ -600,7 +603,8 @@ export class SpaceList {
   // with their spaces, then its spaces in no folder. A machine a folder on this computer takes in
   // shows in that folder instead of below.
   grouped(t, collapsed, sp, ms, colors) {
-    const rows = this.ordered(sp, ms), ps = panes();
+    // The machine filter (FILTER) leaves only the chosen machine and the machines under it.
+    const rows = this.ordered(sp, ms).filter(r => machineShown(r.w.machine ?? null)), ps = panes();
     const fromIndex = this.pressed === null ? -1 : sp.findIndex(s => s.id === this.pressed);
     let active = null;
     const draw = r => {
@@ -612,17 +616,24 @@ export class SpaceList {
     const last = this.lastActivity(), now = Date.now();
     const stale = w => !w.active && last.has(w.id) && now - last.get(w.id) > STALE;
     const ctx = { t, collapsed, sp, ms, ps, draw, stale, seen: [], fills: {} };
-    const remote = [...new Set([...rows.map(r => r.w.machine).filter(Boolean), ...this.machines.map(m => m.name), ...Object.keys(this.reconnecting)])].sort();
+    const remote = [...new Set([...rows.map(r => r.w.machine).filter(Boolean), ...this.machines.map(m => m.name), ...Object.keys(this.reconnecting)])]
+      .filter(m => machineShown(m)).sort();
     const guests = remote.map(m => {
       const mine = rows.filter(r => r.w.machine === m);
       return { m, rows: mine, folder: machineFolder(m, mine, ps) };
     });
-    const housed = guests.filter(g => g.folder), loose = guests.filter(g => !g.folder);
-    const local = rows.filter(r => !r.w.machine);
-    const out = loose.length
+    // With this computer filtered away, its folders go too: the machines they'd take in stand alone.
+    const here = machineShown(null), chosen = filterMachine();
+    const housed = here ? guests.filter(g => g.folder) : [], loose = here ? guests.filter(g => !g.folder) : guests;
+    const local = here ? rows.filter(r => !r.w.machine) : [];
+    const out = chosen ? this.chosenMachine(chosen, guests, ctx)
+      // Filtered to this computer: no header for it, the Spaces heading names it.
+      : chosen === null ? [...this.foldered(local, null, ctx, { guests: housed }), ...loose.flatMap(g => this.machineSection(g.m, g.rows, ctx))]
+      : loose.length
       ? [...this.machineSection(null, local, ctx, { guests: housed }), ...loose.flatMap(g => this.machineSection(g.m, g.rows, ctx))]
       : this.machineLoading(null, sp, ms) && !local.length && !housed.length ? [this.loadingRow(null, t, collapsed)]
       : this.foldered(local, null, ctx, { guests: housed });
+    if (!out.length) out.push(this.filterEmpty(t, collapsed));
     this.seen = ctx.seen;
     // The colors spaces take from their folders, for the agents list; written only when they change.
     if (JSON.stringify(ctx.fills) !== JSON.stringify(shared(FILLS) ?? {})) setShared(FILLS, ctx.fills);
@@ -630,6 +641,31 @@ export class SpaceList {
     // direct children, and folders, machine headers, login notes and loading rows count too.
     this.activeAt = active ? out.indexOf(active) : -1;
     return out;
+  }
+
+  // The list filtered to another machine: its folders and spaces without its header (the Spaces
+  // heading names it), the machines under it in its folders whose rules take them, the rest after.
+  // Not connected, it keeps its header, which says why and offers a login or a reconnect.
+  chosenMachine(m, guests, ctx) {
+    const own = guests.find(g => g.m === m), machine = this.machines.find(k => k.name === m);
+    if (!own || machine?.state !== "connected" || this.reconnecting[m]) return guests.flatMap(g => this.machineSection(g.m, g.rows, ctx));
+    if (!own.rows.length && this.machineLoading(m, ctx.sp, ctx.ms)) return [this.loadingRow(m, ctx.t, ctx.collapsed)];
+    const under = guests.filter(g => g !== own).map(g => ({ ...g, folder: machineFolder(g.m, g.rows, ctx.ps, m) }));
+    return [
+      ...this.foldered(own.rows, m, ctx, { guests: under.filter(g => g.folder) }),
+      ...under.filter(g => !g.folder).flatMap(g => this.machineSection(g.m, g.rows, ctx)),
+    ];
+  }
+
+  // The list when the machine filter leaves nothing (a machine gone, or asleep without spaces): a
+  // row that says so and shows every machine again.
+  filterEmpty(t, collapsed) {
+    const name = shared(FILTER) || "this computer";
+    return h_flex().id("filter-empty").h(ROW).flex_none().px(collapsed ? 0 : 8).gap(7).items_center().rounded(7)
+      .text_size(12).text_color(t.dim).cursor_pointer().hover(s => s.bg(t.hover).text_color(t.foreground))
+      .when(collapsed, el => el.w(RAIL_CELL).justify_center().tooltip(`Nothing on ${name}. Click to show all machines.`))
+      .on_click(() => setShared(FILTER, null))
+      .child(collapsed ? "…" : `Nothing on ${name} · Show all`);
   }
 
   // A machine's folders, each with its spaces and the machines it takes in, then the spaces in
