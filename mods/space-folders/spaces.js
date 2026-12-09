@@ -67,6 +67,7 @@ function soloName(w, tab, ps) {
 const TABS_FROM = 2;
 // A space where nothing happened for this long goes grey.
 const STALE = 24 * 60 * 60 * 1000;
+const quietOn = () => layoutOptions().quiet_spaces !== false;
 // The most agent marks a folded folder or space shows side by side; past that, "+N".
 const MARKS = 8;
 // The order those marks go in: needs you, done, working, idle, then frozen: idle in a space where
@@ -614,7 +615,8 @@ export class SpaceList {
       return el;
     };
     const last = this.lastActivity(), now = Date.now();
-    const stale = w => !w.active && last.has(w.id) && now - last.get(w.id) > STALE;
+    const quiet = quietOn();
+    const stale = w => quiet && !w.active && last.has(w.id) && now - last.get(w.id) > STALE;
     const ctx = { t, collapsed, sp, ms, ps, draw, stale, seen: [], fills: {} };
     const remote = [...new Set([...rows.map(r => r.w.machine).filter(Boolean), ...this.machines.map(m => m.name), ...Object.keys(this.reconnecting)])]
       .filter(m => machineShown(m)).sort();
