@@ -16,7 +16,7 @@ Herdr's sidebar with folders: colored, foldable folders above the loose spaces, 
   - one agent: the agent's name after the space's, `dim`, after a "·" (the space's name then keeps its own width, up to 200px, instead of the 48px minimum), and the agent's mark at the end of the row: a ring idle, a spinner working, a dot done, "!" needs you;
   - two or more: a chevron that folds them away (folded, it shows their marks), and under the space a row per agent tab: the program's 13px icon (an SVG icon in the folder's color in a colored folder), the tab's label and its mark.
   - A tab's label is its agent's live title unless a person named the tab; a tab named after its program (`claude`, the program's key, or "Claude Code") counts as unnamed. A label that says no more than the space's name, the program's or a tab number isn't shown after the space.
-- **A quiet space** (no agent in it changed state for a day): its square grey at 0.6, its name `between(dim, chrome, 0.3)`, and an idle agent's mark a snowflake (`snowflake.svg`, status "frozen").
+- **A quiet space** (no agent in it changed state for a day): its square grey at 0.6, its name `between(dim, chrome, 0.3)`, and an idle agent's mark a snowflake (`snowflake.svg`, status "frozen"). Only while the layout option `quiet_spaces` isn't off: a switch in `main-folders.json`, on by default, and a layout that doesn't declare it keeps quiet spaces.
 - **The space in front** has a lighter selection: Herdr's `selected` veil 1.8 times as thick, or a solid `selected` 8% toward `foreground`.
 - **A machine's header** lies on a band, `accent` at 7%, its icon on a 16px tile of `accent` at 22%, in medium weight.
 - **A machine in a folder** (a folder on this computer whose rules take it in): the machine's header, indented to 26px like the folder's spaces and without a folder-plus, then its folders and spaces a step further in like under a folder, at 44px. It no longer has a group of its own below, and once every other machine is in a folder the "This computer" header goes too.
@@ -79,6 +79,7 @@ Herdr's sidebar with folders: colored, foldable folders above the loose spaces, 
 - `herdr-app do space-folders.next` from the last space of a folder shows the first space of the next folder, and from the last space in the list the first one.
 - A space with one agent shows the agent's name and mark on its row; with two, both tabs show under it and fold with its chevron.
 - A space whose agents last changed more than a day ago is grey, with a snowflake for its idle agent, also after a restart of Herdr.
+- With **Quiet spaces** off under Settings › Look, that space shows like any other, with a ring for its idle agent; on again, it's grey at once.
 - `~/.config/herdr-space-folders.json` changes with every edit, and another Herdr on the same machine shows the same folders.
 - A folder with icon `wbso.ai` shows that site's favicon; with `🚀`, the rocket.
 - The server button's popup lists this computer and the machines on their own; choosing one leaves only it and its VMs in Spaces and Agents, with its name in the Spaces heading; "All machines" brings everything back.
