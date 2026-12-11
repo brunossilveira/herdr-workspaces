@@ -104,9 +104,8 @@ export function hostChoices() {
 // The folder's + and "New space here": straight to the only machine there is, else a menu of
 // machines to start it on.
 export function startInFolder(id) {
-  const hosts = hostChoices();
-  if (hosts.length === 1) newSpaceIn(id, null);
-  else openOverlay({ mod: MOD, kind: "popup", width: 280, props: { hostMenu: id } });
+  if (hostChoices().length === 1) return newSpaceIn(id, null);
+  openOverlay({ mod: MOD, kind: "popup", width: 280, props: { hostMenu: id } });
 }
 
 // A new space, on `machine` (null: this computer), in the folder `id` (null: none) and in the

@@ -19,11 +19,21 @@ const hex = (v) => {
 };
 const hostName = (machine) => machine ?? "This computer";
 
+// An item's action, then the menu closes. Herdr cancels a menu's pending work when it closes, so a
+// menu whose action still waits (newSpaceIn asks a machine for its home) stays until that's done.
+function choose(item, close, cx) {
+  const pending = item.action();
+  if (!pending?.then) { close(); return; }
+  cx.spawn(async () => {
+    try { await pending; } finally { close(); }
+  });
+}
+
 // Up, down, Enter and Escape over a list of items, for the menus here.
-function menuKeys(menu, items, e, close) {
+function menuKeys(menu, items, e, close, cx) {
   if (e.key === "escape") close();
   else if (e.key === "up" || e.key === "down") menu.at = (menu.at + (e.key === "down" ? 1 : items.length - 1 + (menu.at < 0 ? 1 : 0))) % items.length;
-  else if (e.key === "enter" && menu.at >= 0) { close(); items[menu.at].action(); }
+  else if (e.key === "enter" && menu.at >= 0) choose(items[menu.at], close, cx);
   else return false;
   return true;
 }
@@ -31,7 +41,7 @@ function menuKeys(menu, items, e, close) {
 function menuRow(t, key, item, selected, close) {
   return h_flex().id(key).h(item.detail ? 40 : 31).px(8).gap(9).rounded(7).items_center().flex_none()
     .text_color(t.foreground).when(selected, (el) => el.bg(t.selected)).hover((s) => s.bg(t.hover)).cursor_pointer()
-    .on_click(() => { close(); item.action(); })
+    .on_click((_e, cx) => choose(item, close, cx))
     .child(icon(item.icon, 14).text_color(t.muted))
     .child(v_flex().flex_1().min_w(0)
       .child(div().truncate().child(item.label))
@@ -83,7 +93,7 @@ export class FolderMenu {
         } else if (e.key === "enter" && this.colorAt >= 0) this.paint(this.colors[this.colorAt][0]);
         else {
           if (e.key === "up" || e.key === "down") this.colorAt = -1;
-          if (!menuKeys(this, items, e, () => this.close())) return;
+          if (!menuKeys(this, items, e, () => this.close(), cx)) return;
         }
         cx.stop_propagation();
         cx.notify();
@@ -122,7 +132,7 @@ export class HostMenu {
     const name = folders().list.find((x) => x.id === this.options.hostMenu)?.name ?? "";
     return v_flex().id("host-menu").track_focus(this.focus).w_full().min_h(0).p(5).bg(t.popover).text_size(12.8)
       .on_key_down((e, cx) => {
-        if (!menuKeys(this, items, e, () => this.close())) return;
+        if (!menuKeys(this, items, e, () => this.close(), cx)) return;
         cx.stop_propagation();
         cx.notify();
       })
