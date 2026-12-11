@@ -21,7 +21,7 @@ Pick the one that matches how you work: they use the same place in the sidebar a
 
 - **Workspaces first.** Every workspace (a colored, foldable folder) comes at the top of the sidebar, with its spaces under it, whichever machine they run on. Spaces in no workspace follow under their machine's header, which still shows whether the machine is connected and offers its login or reconnect.
 - **Pick the machine when you start.** A workspace's **+** (or **New space here** in its menu) lists this computer and every machine Herdr reaches, each with the folder the space will start in there. With only this computer, it starts the space right away.
-- **A start folder per machine.** **Edit workspace…** has one start folder for each machine: the same project can live in `/mnt/storage/Projects/api` here and `~/code/api` on a server. A machine without one starts the space where Herdr would start any new space there.
+- **A start folder per machine.** **Edit workspace…** has one start folder for each machine: the same project can live in `~/Projects/api` here and `~/code/api` on a server. A machine without one starts the space where Herdr would start any new space there.
 - **The host on every space.** Each space in a workspace shows the machine it runs on on a colored label: this computer's hostname with a screen icon, another machine's name with a server icon. A machine always gets the same color.
 - **Smart workspaces.** A workspace collects the spaces working in folders that match its rules, on any machine: `api` (a folder name anywhere), `~/code/client-*` (a path, `*` for one folder name). When several match, the most specific rule wins. What you drag yourself goes first.
 - **Drag and drop.** Drop a space on a workspace to file it, on a space to put it in that space's workspace, or below the list to take it out. Drag workspaces to put them in order.
@@ -34,7 +34,7 @@ Pick the one that matches how you work: they use the same place in the sidebar a
 ## Install
 
 ```sh
-git clone <this repository> ~/code/herdr-workspaces
+git clone https://github.com/brunossilveira/herdr-workspaces.git ~/code/herdr-workspaces
 ln -s ~/code/herdr-workspaces/mods/herdr-workspaces ~/.config/herdr-app/mods/herdr-workspaces
 cp ~/code/herdr-workspaces/layouts/herdr-workspaces.json ~/.config/herdr-app/layouts/
 herdr-app do layout.switch --name herdr-workspaces
