@@ -203,6 +203,7 @@ export class SpaceList {
     this.activeAt = -1; // the active space's place among the list's children (headers and rows), -1 when not drawn
     this.machines = [];
     this.machinesLoaded = false;
+    this.hostname = null; // this computer's, for its spaces' host label
     try {
       this.reconnecting = JSON.parse(localStorage.getItem("machines.reconnecting") ?? "{}");
       if (!this.reconnecting || typeof this.reconnecting !== "object" || Array.isArray(this.reconnecting)) this.reconnecting = {};
@@ -212,6 +213,9 @@ export class SpaceList {
     // Spaces whose agents' tabs are folded away, by id.
     try { this.tabsFolded = new Set(JSON.parse(localStorage.getItem("tabs.folded") ?? "[]")); } catch { this.tabsFolded = new Set(); }
     if (checking()) return;
+    cx.spawn(async cx => {
+      try { this.hostname = (await exec("hostname", [])).stdout.trim() || null; cx.notify(); } catch {}
+    });
     this.refreshMachines(cx);
     cx.timer.every(15000, cx => { if (window()?.visible) this.refreshMachines(cx); });
     // Refresh only when the refs could have changed (see `due`). New and closed spaces are
@@ -973,8 +977,8 @@ export class SpaceList {
             .truncate().text_color(on ? t.foreground : stale ? staleInk(t) : t.muted).child(emoji && !tree ? w.name.slice(emoji.length).trimStart() : w.name))
           .when(Boolean(solo), el => el.child(div().flex_1().min_w(0).ml(-4).truncate().text_color(stale ? staleInk(t) : t.dim).child(`· ${solo}`)))
           .child(g ? this.gitTail(g, tree, w.name, t).when(Boolean(solo), tail => tail.flex_grow(0)) : div().when(!solo, s => s.flex_1()))
-          // In a folder, a space on another machine says which, in that machine's color.
-          .when(Boolean(folder && w.machine), el => el.child(this.hostTag(w.machine, t, stale)))
+          // In a folder, a space says which machine it runs on, in that machine's color.
+          .when(Boolean(folder), el => el.child(this.hostTag(w.machine ?? null, t, stale)))
           // Its agents' tabs fold under a chevron; a single agent's status sits on the row, where a
           // tab's would be.
           .when((tabs?.length ?? 0) >= TABS_FROM, el => el.child(this.tabToggle(w, tabs, t, stale)))
@@ -982,14 +986,16 @@ export class SpaceList {
       );
   }
 
-  // A machine's name on a pill of its own color, the same color wherever it shows.
+  // A machine's name (this computer's hostname for null) on a pill of its own color, the same
+  // color wherever it shows.
   hostTag(machine, t, stale) {
-    const color = colorFill(t, hostColor(machine));
+    const name = machine ?? this.hostname ?? "this computer";
+    const color = colorFill(t, hostColor(name));
     return h_flex().flex_none().gap(3).items_center().px(5).h(16).rounded(4).bg(tint(color, 0.18))
       .when(Boolean(stale), el => el.opacity(STALE_MARK))
       .text_size(10.5).font_medium().text_color(color)
-      .child(svg("mods/workspace-chrome/server.svg").size(10).flex_none())
-      .child(machine);
+      .child(svg(`mods/workspace-chrome/${machine ? "server" : "monitor"}.svg`).size(10).flex_none())
+      .child(name);
   }
 
   compact({ w }, t, fill) {
