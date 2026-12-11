@@ -8,19 +8,19 @@
 
 import { spaces, run, exec, shared, setShared, openOverlay, machines } from "herdr";
 
-export const MOD = "space-folders";
+export const MOD = "herdr-workspaces";
 export const NEW_FOLDER = "New folder";
 export const URGENT = ["blocked", "done", "working"];
 // The color each space in a colored folder shows, by space id, as the spaces list draws it: the
 // agents list tints those spaces' agents with it.
-export const FILLS = "space-folders.fills";
+export const FILLS = "herdr-workspaces.fills";
 
 // The machine filter: only one machine's spaces and agents, with the machines under it (its VMs).
 // Shared FILTER is null (or absent) for every machine, "" for this computer, else a machine's
 // name. Shared HOSTS, kept by the spaces list from `hc machine ls`, gives each machine that runs
 // under another that one's name ("" for this computer).
-export const FILTER = "space-folders.filter";
-export const HOSTS = "space-folders.hosts";
+export const FILTER = "herdr-workspaces.filter";
+export const HOSTS = "herdr-workspaces.hosts";
 
 // The machine another runs under: the one its hop or jump host goes through
 // (`hc-mirror-machines hop framework …`, `ssh -J framework …`), or this computer ("") for a VM on
@@ -48,9 +48,9 @@ export function machineShown(name) {
 
 // An agent's machine is its address's prefix ("vm-x/t3"); a bare address is this computer's.
 export const agentShown = (a) => machineShown(a.address.includes("/") ? a.address.split("/")[0] : null);
-const FILE = "~/.config/herdr-workspace-folders.json";
-const STATE = "workspace-folders";
-const NEW = "workspace-folders.new";
+const FILE = "~/.config/herdr-workspaces.json";
+const STATE = "herdr-workspaces";
+const NEW = "herdr-workspaces.new";
 export const folders = () => shared(STATE) ?? { list: [], of: {} };
 // A machine's key in a folder's paths: "" for this computer.
 export const hostKey = (machine) => machine ?? "";

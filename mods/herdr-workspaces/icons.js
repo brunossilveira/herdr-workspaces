@@ -9,8 +9,8 @@ import { h_flex } from "gpui-base";
 import { exec, appHome, shared, setShared } from "herdr";
 import { MOD } from "./folders.js";
 
-const KEY = "space-folders.icons";
-const DIR = "data/space-folders/icons";
+const KEY = "herdr-workspaces.icons";
+const DIR = "data/herdr-workspaces/icons";
 // A source that couldn't be fetched is tried again after this long.
 const RETRY = 60000;
 

@@ -122,7 +122,7 @@ export class HostMenu {
     const paths = folders().list.find((x) => x.id === id)?.paths ?? {};
     return hostChoices().map((machine) => {
       const path = paths[hostKey(machine)];
-      return { label: hostName(machine), icon: machine ? "server" : "monitor", detail: path || "home folder (no start folder set)", dim: !path,
+      return { label: hostName(machine), icon: machine ? "server" : "monitor", detail: path || "no start folder set", dim: !path,
         action: () => newSpaceIn(id, machine) };
     });
   }
@@ -256,7 +256,7 @@ export class FolderEdit {
       .child(v_flex().gap(6)
         .child(div().text_size(12).font_medium().text_color(t.muted).child("Start new spaces in"))
         .children(this.hosts.map(hostLine))
-        .child(div().text_size(11.5).text_color(t.dim).child("Its + asks which machine to use and opens the space in that machine's folder. Empty: that machine's home.")))
+        .child(div().text_size(11.5).text_color(t.dim).child("Its + asks which machine to use and opens the space in that machine's folder. Empty: where Herdr would start a new space there.")))
       .child(field("Collect spaces from", this.match,
         "Spaces working in these folders, on any machine, join this one. Comma-separated: a folder name like wbso-ai, or a path like ~/code/client-*."))
       .child(h_flex().pt(4).gap(8).justify_end()

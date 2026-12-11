@@ -1,5 +1,6 @@
 {
   "id": "root",
+  "title": "Workspaces",
   "cloned_from": {
     "name": "main",
     "version": "0.1.20"
@@ -267,7 +268,7 @@
               },
               "min": 90,
               "content": {
-                "mod": "space-folders",
+                "mod": "herdr-workspaces",
                 "props": {
                   "part": "spaces"
                 }
@@ -281,7 +282,7 @@
               },
               "min": 90,
               "content": {
-                "mod": "space-folders",
+                "mod": "herdr-workspaces",
                 "props": {
                   "part": "agents"
                 }

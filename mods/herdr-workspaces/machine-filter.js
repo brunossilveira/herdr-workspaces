@@ -81,7 +81,7 @@ export class MachineFilter {
 }
 
 // The next filter in the popup's order (every machine, this computer, then each machine), for the
-// `space-folders.machines` command: bind it to a key in keys.json, or run `herdr-app do space-folders.machines`.
+// `herdr-workspaces.machines` command: bind it to a key in keys.json, or run `herdr-app do herdr-workspaces.machines`.
 export function cycleFilter(names) {
   const order = [null, "", ...own(names)], f = shared(FILTER) ?? null;
   setShared(FILTER, order[(order.indexOf(f) + 1) % order.length]);
