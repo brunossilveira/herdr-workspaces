@@ -147,6 +147,8 @@ const activeFill = (t) => {
   return /^#[0-9a-f]{6}$/i.test(s) ? between(s, t.foreground, ACTIVE_LIFT) : s;
 };
 const STALE_MARK = 0.6;
+// A machine's color: one of the palette's, picked by its name, so it stays the same.
+const hostColor = (machine) => PALETTE[[...machine].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 0) % PALETTE.length][0];
 
 const colorFill = (t, color) => typeof color === "string" && /^#[0-9a-f]{6}$/i.test(color)
   ? color : t[color ?? DEFAULT_COLOR] ?? t[DEFAULT_COLOR];
@@ -971,14 +973,23 @@ export class SpaceList {
             .truncate().text_color(on ? t.foreground : stale ? staleInk(t) : t.muted).child(emoji && !tree ? w.name.slice(emoji.length).trimStart() : w.name))
           .when(Boolean(solo), el => el.child(div().flex_1().min_w(0).ml(-4).truncate().text_color(stale ? staleInk(t) : t.dim).child(`· ${solo}`)))
           .child(g ? this.gitTail(g, tree, w.name, t).when(Boolean(solo), tail => tail.flex_grow(0)) : div().when(!solo, s => s.flex_1()))
-          // In a folder, a space on another machine says which.
-          .when(Boolean(folder && w.machine), el => el.child(div().flex_none().px(5).rounded(4).bg(t.hover)
-            .text_size(10.5).text_color(on ? t.muted : t.dim).child(w.machine)))
+          // In a folder, a space on another machine says which, in that machine's color.
+          .when(Boolean(folder && w.machine), el => el.child(this.hostTag(w.machine, t, stale)))
           // Its agents' tabs fold under a chevron; a single agent's status sits on the row, where a
           // tab's would be.
           .when((tabs?.length ?? 0) >= TABS_FROM, el => el.child(this.tabToggle(w, tabs, t, stale)))
           .when((tabs?.length ?? 0) > 0 && tabs.length < TABS_FROM, el => el.child(mark(t, asShown(tabs[0].status, stale), true))),
       );
+  }
+
+  // A machine's name on a pill of its own color, the same color wherever it shows.
+  hostTag(machine, t, stale) {
+    const color = colorFill(t, hostColor(machine));
+    return h_flex().flex_none().gap(3).items_center().px(5).h(16).rounded(4).bg(tint(color, 0.18))
+      .when(Boolean(stale), el => el.opacity(STALE_MARK))
+      .text_size(10.5).font_medium().text_color(color)
+      .child(svg("mods/workspace-chrome/server.svg").size(10).flex_none())
+      .child(machine);
   }
 
   compact({ w }, t, fill) {
