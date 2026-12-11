@@ -2,6 +2,8 @@
 
 ![Herdr Space Folders: folders in the sidebar, and what every agent in them is doing](social.png)
 
+> **This branch (`paseo-folders`) puts folders above machines, as Paseo does.** There is one set of folders for the whole sidebar, kept on this computer in `~/.config/herdr-workspace-folders.json`. A folder holds spaces from every machine; one on another machine shows that machine's name on its row. Each folder has a start folder per machine, and its **+** asks which machine to run the new space on. Spaces in no folder follow under their machine's header. A machine no longer goes inside a folder. The upstream file `~/.config/herdr-space-folders.json` isn't read.
+
 Folders for the sidebar of the [Herdr](https://herdr.dev) desktop app. Drag spaces into colored folders, fold the ones you're not working on, start new spaces right inside a folder, and let folders collect the spaces of a project by themselves. Every space shows what its agents are doing, right under its name.
 
 ![Space folders in the sidebar, with the agents of each space](preview.png)

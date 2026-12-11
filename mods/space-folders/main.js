@@ -5,7 +5,7 @@ import { AgentList, groupedBySpace } from "./agents.js";
 import { SidebarMenu, formatShortcut, icon } from "./menus.js";
 import { SpaceList } from "./spaces.js";
 import { SIDEBAR, DEFAULT_SIDEBAR_WIDTH, expanded, findNode, sidebarMode, rememberWidth, toggleSidebar } from "./sidebar.js";
-import { FolderMenu, FolderEdit } from "./folder-views.js";
+import { FolderMenu, FolderEdit, HostMenu } from "./folder-views.js";
 import { folders, folderOf, newFolder, newSpaceIn, agentShown, filterMachine } from "./folders.js";
 import { MachineFilter, cycleFilter, filterName, openMachineFilter } from "./machine-filter.js";
 
@@ -15,6 +15,7 @@ export default class SheetSide extends View {
     // As an overlay of the list: a folder's menu, or the dialog editing one.
     if (options?.folderMenu) { this.menu = new FolderMenu(options, cx); return; }
     if (options?.edit) { this.menu = new FolderEdit(options, cx); return; }
+    if (options?.hostMenu) { this.menu = new HostMenu(options, cx); return; }
     if (options?.filterMenu) { this.menu = new MachineFilter(options, cx); return; }
     if (options?.menu) { this.menu = new SidebarMenu(options, cx); return; }
     this.part = options?.part ?? "spaces";
@@ -133,7 +134,7 @@ export default class SheetSide extends View {
   // While a space in a folder is dragged, a place to drop it out of the folder.
   dropOut(t) {
     const s = this.spaces, dragged = s.pressed !== null ? spaces().find(w => w.id === s.pressed) : null;
-    if (!dragged || !folderOf(dragged, folders(dragged.machine ?? null), panes())) return null;
+    if (!dragged || !folderOf(dragged, folders(), panes())) return null;
     const on = s.overFolder === "out";
     return div().id("folder-out").mt(6).mb(8).h(34).flex_none().flex().items_center().justify_center()
       .rounded(7).border_1().border_dashed().border_color(on ? t.accent : t.border)
@@ -162,10 +163,9 @@ export default class SheetSide extends View {
         .when(narrow, el => el.justify_center().px(0))
         .child(h_flex().gap(2).items_center()
           .when(!narrow, el => el.child(this.filterButton(t)))
-          // Filtered to a machine, a new folder and a new space go there: its header, with its own
-          // buttons, isn't shown.
-          .when(!narrow, el => el.child(this.button(t, "sheet-new-folder", "folder-plus", "New folder", () => newFolder(filterMachine() ?? null))))
-          .child(this.button(t, "sheet-new-space", "plus", "New space", () => newSpaceIn(filterMachine(), null)))))
+          // Filtered to a machine, a new space goes there: its header, with its own +, isn't shown.
+          .when(!narrow, el => el.child(this.button(t, "sheet-new-folder", "folder-plus", "New folder", () => newFolder())))
+          .child(this.button(t, "sheet-new-space", "plus", "New space", () => newSpaceIn(null, filterMachine())))))
       .child(v_flex().id("sheet-spaces").flex_1().min_h(0).px(narrow ? 0 : 8)
         .overflow_y_scrollbar().mode("hover").track_scroll(this.scroll)
         .on_size_change((_size, cx) => {
