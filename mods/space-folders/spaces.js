@@ -838,7 +838,7 @@ export class SpaceList {
       .on_click(() => toggleFolder(machine, f.id))
       .on_mouse_down("right", menu)
       .child(tile)
-      .child(div().flex_1().min_w(SIDE_MIN).truncate().font_medium().text_color(t.foreground).child(f.name))
+      .child(div().flex_1().min_w(SIDE_MIN).truncate().text_size(15).font_semibold().text_color(t.foreground).child(f.name))
       // Folded, it still says when something in it is running or needs you.
       .when(statuses.length > 0, el => el.child(this.marks(statuses, t)))
       .child(div().id(`folder-add-${f.id}`).flex_none().px(4).rounded(4).text_color(t.dim).hover(s => s.bg(t.hover).text_color(t.foreground))
