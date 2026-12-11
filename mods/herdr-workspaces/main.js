@@ -140,7 +140,7 @@ export default class SheetSide extends View {
       .rounded(7).border_1().border_dashed().border_color(on ? t.accent : t.border)
       .text_size(12).text_color(on ? t.foreground : t.dim)
       .on_mouse_move((_e, cx) => { if (s.overFolder !== "out") { s.overFolder = "out"; s.over = null; cx.notify(); } })
-      .child("Drop here to take it out of its folder");
+      .child("Drop here to take it out of its workspace");
   }
 
   spaceList(t, narrow, mac, width) {
@@ -164,7 +164,7 @@ export default class SheetSide extends View {
         .child(h_flex().gap(2).items_center()
           .when(!narrow, el => el.child(this.filterButton(t)))
           // Filtered to a machine, a new space goes there: its header, with its own +, isn't shown.
-          .when(!narrow, el => el.child(this.button(t, "sheet-new-folder", "folder-plus", "New folder", () => newFolder())))
+          .when(!narrow, el => el.child(this.button(t, "sheet-new-folder", "folder-plus", "New workspace", () => newFolder())))
           .child(this.button(t, "sheet-new-space", "plus", "New space", () => newSpaceIn(null, filterMachine())))))
       .child(v_flex().id("sheet-spaces").flex_1().min_h(0).px(narrow ? 0 : 8)
         .overflow_y_scrollbar().mode("hover").track_scroll(this.scroll)

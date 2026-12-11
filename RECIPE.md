@@ -19,8 +19,8 @@ Herdr's sidebar turned Paseo-style: workspaces (colored, foldable folders) at th
 - **The space in front** has a lighter selection: Herdr's `selected` veil 1.8 times as thick, or a solid `selected` 8% toward `foreground`.
 - **A machine's header** lies on a band, `accent` at 7%, its icon on a 16px tile of `accent` at 22%, with a + (a new space there, in no workspace), a connection dot and a chevron.
 - **The host picker** (popup, 280px wide): "New space in <workspace> on…" in `dim` 11.5px, then a 40px row per machine: its icon (monitor or server), its name, and under it in 11px the start folder it will use there, or "no start folder set" in `dim`.
-- **A workspace's menu** (right-click): seven color dots (the current one checked; an eighth for a color of its own), "New space here", "Edit folder…", "Delete folder".
-- **Edit folder**, a dialog 480px wide: Name; Icon with the saved icon beside it; Color with a swatch and "From icon"; "Start new spaces in" with a line per machine (110px label with its icon, then its field; "Choose…" on this computer's); "Collect spaces from"; Cancel and Save.
+- **A workspace's menu** (right-click): seven color dots (the current one checked; an eighth for a color of its own), "New space here", "Edit workspace…", "Delete workspace".
+- **Edit workspace**, a dialog 480px wide: Name; Icon with the saved icon beside it; Color with a swatch and "From icon"; "Start new spaces in" with a line per machine (110px label with its icon, then its field; "Choose…" on this computer's); "Collect spaces from"; Cancel and Save.
 - **Agents**: Herdr's Agents list with rows `ROW` tall, grouped Needs you, Done, Working, Idle, each with how long since the agent last changed state, tinted with its space's workspace color.
 
 ## How it behaves
@@ -29,7 +29,7 @@ Herdr's sidebar turned Paseo-style: workspaces (colored, foldable folders) at th
 - The picker and the workspace menu stay open until `space.new` has been sent, then close: Herdr cancels a popup's pending work when it closes, which would drop the `$HOME` lookup.
 - A space's workspace: the one it was dragged into (by its id as Herdr gives it, `machine/id` for a remote space); "" (dragged out) keeps it out; otherwise the workspace whose rules match deepest into the folder its first terminal works in, on whichever machine (`~/code/client` beats `~/code`; on a tie the first wins). A worktree goes with its checkout's space.
 - Rules, comma-separated, each take a folder and everything in it: starting with `/` or `~` they're paths (`~` is any home: `/home/x`, `/Users/x`, `/root`), otherwise a folder name at any depth; `*` is any one folder name. While the rules are empty or the same as the start folders, they follow the start folders, all of them, joined with ", ".
-- The name follows the first start folder's last part while it's "New folder", empty or already that part; typing a name stops that.
+- The name follows the first start folder's last part while it's "New workspace", empty or already that part; typing a name stops that.
 - Click a workspace to fold it. Press on a space and release on a workspace to file it there; on another space to put it in that space's workspace (and, on the same machine, at its place with `space.move`: Herdr keeps each machine's spaces in their own order); anywhere else in the list to take it out. Press on a workspace and release on another to reorder.
 - `alt-down` / `alt-up` and `ctrl-shift-pagedown` / `pageup` show the space below or above in the order the list draws them, skipping folded ones, wrapping round.
 - When the space in front closes, the space shown above it in the list comes in front.
@@ -69,7 +69,7 @@ Herdr's sidebar turned Paseo-style: workspaces (colored, foldable folders) at th
 - The sidebar starts with the workspaces; a space on another machine in a workspace shows that machine's name on a colored label, a space on this computer its hostname.
 - With another machine connected, a workspace's + opens the host picker listing this computer and that machine with each one's start folder; picking the other machine starts a space there in that folder, and it shows in the workspace.
 - A workspace whose rules match `~/code/api` collects a space working in `~/code/api` on any machine.
-- Edit folder shows a start-folder line per reachable machine; saving writes `paths` to `~/.config/herdr-workspaces.json`.
+- Edit workspace shows a start-folder line per reachable machine; saving writes `paths` to `~/.config/herdr-workspaces.json`.
 - Dragging a space onto a workspace files it; dragging it out puts it under its machine's header; dragging a workspace reorders them.
 - `herdr-app do herdr-workspaces.next` from the last space of a workspace shows the first space of the next one.
 - Filtering to one machine leaves the workspaces with only that machine's spaces in them.

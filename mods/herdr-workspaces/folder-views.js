@@ -63,8 +63,8 @@ export class FolderMenu {
     const { folderMenu: id } = this.options;
     return [
       { label: "New space here", icon: "plus", action: () => startInFolder(id) },
-      { label: "Edit folder…", icon: "square-pen", action: () => openFolderEdit(id) },
-      { label: "Delete folder", icon: "x", action: () => deleteFolder(id), separated: true },
+      { label: "Edit workspace…", icon: "square-pen", action: () => openFolderEdit(id) },
+      { label: "Delete workspace", icon: "x", action: () => deleteFolder(id), separated: true },
     ];
   }
 
@@ -241,13 +241,13 @@ export class FolderEdit {
       .when(m === null, (el) => el.child(button("folder-choose", "Choose…", false, (_e, cx) => this.choose(cx))));
     return v_flex().id("folder-edit").w_full().p(20).gap(16).bg(t.popover).text_color(t.foreground)
       .on_key_down((e, cx) => { if (e.key === "escape") { this.close(); cx.stop_propagation(); } })
-      .child(div().text_size(15).font_semibold().child("Edit folder"))
+      .child(div().text_size(15).font_semibold().child("Edit workspace"))
       .child(field("Name", this.name, null))
       // The icon as saved: a new one shows once the dialog is saved.
       .child(field("Icon", this.icon, "A website (its favicon), an image URL or file, or an emoji. Empty: the folder glyph.",
         h_flex().size(34).flex_none().items_center().justify_center().rounded(8).border_1().border_color(t.input).bg(t.background)
           .child(folderIcon(saved?.icon, 18) ?? icon("folder", 16).text_color(t.dim))))
-      .child(field("Color", this.color, "A color of its own, for the folder, its spaces and their agents. Empty: the one picked in its menu.",
+      .child(field("Color", this.color, "A color of its own, for the workspace, its spaces and their agents. Empty: the one picked in its menu.",
         h_flex().gap(8).flex_none()
           .child(div().size(34).flex_none().rounded(8).border_1().border_color(t.input)
             .bg(hex(this.color.value()) ?? t.background))

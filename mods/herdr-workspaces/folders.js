@@ -9,7 +9,7 @@
 import { spaces, run, exec, shared, setShared, openOverlay, machines } from "herdr";
 
 export const MOD = "herdr-workspaces";
-export const NEW_FOLDER = "New folder";
+export const NEW_FOLDER = "New workspace";
 export const URGENT = ["blocked", "done", "working"];
 // The color each space in a colored folder shows, by space id, as the spaces list draws it: the
 // agents list tints those spaces' agents with it.
