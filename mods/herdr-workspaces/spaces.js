@@ -781,7 +781,9 @@ export class SpaceList {
     const status = statuses.find(s => URGENT.includes(s)) ?? null;
     const fill = f.color ? markFill(t, f.color) : t.dim;
     const menu = () => openOverlay({ mod: MOD, kind: "popup", width: 216, height: 180, props: { folderMenu: f.id } });
-    const folder = (size, color) => svg("mods/workspace-chrome/folder.svg").size(size).flex_none().text_color(color);
+    // Filled while folded with spaces tucked inside; an outline when open or empty.
+    const glyphFile = f.folded && inside.length > 0 ? `mods/${MOD}/folder-filled.svg` : "mods/workspace-chrome/folder.svg";
+    const folder = (size, color) => svg(glyphFile).size(size).flex_none().text_color(color);
     // Like a space's mark: with letters, a tile in the folder's color holding a white folder; with
     // color dots, the folder itself in its color.
     const letters = lettersOn();
